@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIFA World Cup 2026 — Live Matchday</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Expanded:wght@600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pitch-black:#0B1410;
+    --pitch-deep:#0F1C15;
+    --pitch-line:#23362A;
+    --pitch-line-soft:#1A271F;
+    --floodlight:#F5F3EC;
+    --floodlight-dim:#C9CDC4;
+    --gold:#D4AF37;
+    --gold-soft:#8C7426;
+    --azure:#2461FF;
+    --azure-glow:#4F7CFF;
+    --red-card:#E2412C;
+
+    --font-display:'Archivo Expanded', sans-serif;
+    --font-body:'Space Grotesk', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--pitch-black);
+    color:var(--floodlight);
+    font-family:var(--font-body);
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* ---------- ambient pitch grid backdrop ---------- */
+  .pitch-backdrop{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(36,97,255,0.10), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 100% 100%, rgba(212,175,55,0.06), transparent 60%),
+      var(--pitch-black);
+    pointer-events:none;
+  }
+  .pitch-lines{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    opacity:0.35;
+    pointer-events:none;
+    background-image:
+      linear-gradient(var(--pitch-line-soft) 1px, transparent 1px),
+      linear-gradient(90deg, var(--pitch-line-soft) 1px, transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(ellipse 70% 60% at 50% 20%, black 0%, transparent 75%);
+  }
+
+  .center-circle{
+    position:fixed;
+    top:-280px;
+    left:50%;
+    translate:-50% 0;
+    width:560px;
+    height:560px;
+    border:1.5px solid var(--pitch-line);
+    border-radius:50%;
+    opacity:0.4;
+    z-index:0;
+    pointer-events:none;
+  }
+
+  /* ---------- floodlight sweep ---------- */
+  .floodlight-sweep{
+    position:fixed;
+    top:-20%;
+    left:0;
+    width:100%;
+    height:140%;
+    background:conic-gradient(from 200deg at 30% 10%, rgba(245,243,236,0.05), transparent 35%);
+    z-index:0;
+    pointer-events:none;
+    animation:sweep 14s ease-in-out infinite;
+  }
+  @keyframes sweep{
+    0%,100%{opacity:0.5; transform:translateX(0);}
+    50%{opacity:1; transform:translateX(40px);}
+  }
+
+  section, header, footer{
+    position:relative;
+    z-index:1;
+  }
+
+  /* ---------- top ticker ---------- */
+  .ticker-bar{
+    background:var(--pitch-deep);
+    border-bottom:1px solid var(--pitch-line);
+    overflow:hidden;
+    white-space:nowrap;
+    height:38px;
+    display:flex;
+    align-items:center;
+  }
+  .ticker-track{
+    display:inline-flex;
+    gap:48px;
+    padding-left:48px;
+    animation:ticker-scroll 38s linear infinite;
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.04em;
+    color:var(--floodlight-dim);
+  }
+  .ticker-track span.live-dot{
+    color:var(--red-card);
+    font-weight:600;
+  }
+  .ticker-track span.gold-tag{
+    color:var(--gold);
+  }
+  @keyframes ticker-scroll{
+    0%{transform:translateX(0);}
+    100%{transform:translateX(-50%);}
+  }
+
+  /* ---------- nav ---------- */
+  nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:22px 48px;
+    border-bottom:1px solid var(--pitch-line);
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:18px;
+    letter-spacing:0.02em;
+  }
+  .brand-mark{
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    background:conic-gradient(var(--gold) 0deg 60deg, var(--floodlight) 60deg 120deg, var(--azure) 120deg 180deg, var(--gold) 180deg 240deg, var(--floodlight) 240deg 300deg, var(--azure) 300deg 360deg);
+    position:relative;
+    flex-shrink:0;
+  }
+  .brand-mark::after{
+    content:'';
+    position:absolute;
+    inset:7px;
+    border-radius:50%;
+    background:var(--pitch-black);
+  }
+  .brand small{
+    display:block;
+    font-family:var(--font-mono);
+    font-weight:400;
+    font-size:10px;
+    letter-spacing:0.12em;
+    color:var(--floodlight-dim);
+    margin-top:2px;
+  }
+  .nav-links{
+    display:flex;
+    gap:36px;
+    font-size:14px;
+    color:var(--floodlight-dim);
+  }
+  .nav-links a{
+    color:inherit;
+    text-decoration:none;
+    transition:color 0.2s;
+    position:relative;
+  }
+  .nav-links a:hover, .nav-links a:focus-visible{color:var(--floodlight);}
+  .nav-links a::after{
+    content:'';
+    position:absolute;
+    left:0; bottom:-6px;
+    width:0; height:2px;
+    background:var(--gold);
+    transition:width 0.25s;
+  }
+  .nav-links a:hover::after{width:100%;}
+
+  @media (max-width: 720px){
+    .nav-links{display:none;}
+  }
+
+  /* ---------- hero / scoreboard ---------- */
+  .hero{
+    padding:64px 48px 40px;
+    max-width:1180px;
+    margin:0 auto;
+  }
+  .hero-eyebrow{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.16em;
+    color:var(--gold);
+    text-transform:uppercase;
+    margin-bottom:22px;
+  }
+  .pulse-dot{
+    width:7px; height:7px;
+    border-radius:50%;
+    background:var(--red-card);
+    box-shadow:0 0 0 0 rgba(226,65,44,0.6);
+    animation:pulse 1.8s infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(226,65,44,0.55);}
+    70%{box-shadow:0 0 0 9px rgba(226,65,44,0);}
+    100%{box-shadow:0 0 0 0 rgba(226,65,44,0);}
+  }
+
+  .hero-title{
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:clamp(40px, 6.2vw, 88px);
+    line-height:0.98;
+    letter-spacing:-0.01em;
+    text-transform:uppercase;
+  }
+  .hero-title .accent{color:var(--gold);}
+  .hero-sub{
+    margin-top:18px;
+    max-width:560px;
+    color:var(--floodlight-dim);
+    font-size:16px;
+    line-height:1.6;
+  }
+
+  /* ---------- scoreboard panel (signature element) ---------- */
+  .scoreboard{
+    margin-top:48px;
+    border:1px solid var(--pitch-line);
+    background:linear-gradient(180deg, rgba(245,243,236,0.025), transparent);
+    border-radius:4px;
+    overflow:hidden;
+    position:relative;
+  }
+  .scoreboard::before{
+    content:'';
+    position:absolute;
+    top:0; left:0; right:0;
+    height:2px;
+    background:linear-gradient(90deg, var(--gold), var(--azure), var(--gold));
+    opacity:0.7;
+  }
+  .scoreboard-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 24px;
+    border-bottom:1px solid var(--pitch-line);
+    background:rgba(255,255,255,0.015);
+  }
+  .scoreboard-head .label{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.14em;
+    color:var(--floodlight-dim);
+    text-transform:uppercase;
+  }
+  .live-badge{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.1em;
+    color:var(--red-card);
+    border:1px solid rgba(226,65,44,0.4);
+    padding:4px 10px;
+    border-radius:2px;
+  }
+
+  .match-row{
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    padding:36px 32px;
+    gap:24px;
+  }
+  .team{
+    display:flex;
+    align-items:center;
+    gap:16px;
+  }
+  .team.right{flex-direction:row-reverse; text-align:right;}
+  .team-flag{
+    width:56px; height:56px;
+    border-radius:50%;
+    border:1px solid var(--pitch-line);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:26px;
+    background:var(--pitch-deep);
+    flex-shrink:0;
+  }
+  .team-name{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(18px, 2.4vw, 26px);
+    text-transform:uppercase;
+    letter-spacing:0.01em;
+  }
+  .team-meta{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--floodlight-dim);
+    letter-spacing:0.08em;
+    margin-top:4px;
+  }
+
+  .score-center{
+    text-align:center;
+    min-width:140px;
+  }
+  .score-display{
+    font-family:var(--font-mono);
+    font-weight:600;
+    font-size:clamp(30px, 4vw, 46px);
+    letter-spacing:0.04em;
+    color:var(--floodlight);
+  }
+  .score-display .dash{color:var(--floodlight-dim); margin:0 8px; font-weight:400;}
+  .score-status{
+    margin-top:10px;
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.1em;
+    color:var(--gold);
+    text-transform:uppercase;
+  }
+
+  .scoreboard-foot{
+    display:flex;
+    flex-wrap:wrap;
+    gap:0;
+    border-top:1px solid var(--pitch-line);
+  }
+  .foot-stat{
+    flex:1;
+    min-width:140px;
+    padding:16px 24px;
+    border-right:1px solid var(--pitch-line);
+  }
+  .foot-stat:last-child{border-right:none;}
+  .foot-stat .num{
+    font-family:var(--font-mono);
+    font-size:20px;
+    font-weight:600;
+    color:var(--floodlight);
+  }
+  .foot-stat .lbl{
+    font-family:var(--font-mono);
+    font-size:10px;
+    letter-spacing:0.1em;
+    color:var(--floodlight-dim);
+    text-transform:uppercase;
+    margin-top:4px;
+  }
+
+  @media (max-width: 680px){
+    .match-row{grid-template-columns:1fr; text-align:center;}
+    .team, .team.right{flex-direction:column; text-align:center;}
+    .score-center{order:-1;}
+  }
+
+  /* ---------- watch / player section ---------- */
+  .watch-section{
+    padding:90px 48px 60px;
+    max-width:1180px;
+    margin:0 auto;
+  }
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:16px;
+    margin-bottom:32px;
+  }
+  .section-tag{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.16em;
+    color:var(--azure-glow);
+    text-transform:uppercase;
+  }
+  .section-title{
+    font-family:var(--font-display);
+    font-weight:800;
+    font-size:clamp(26px, 3.4vw, 42px);
+    text-transform:uppercase;
+    margin-top:8px;
+  }
+
+  .player-frame{
+    position:relative;
+    width:100%;
+    aspect-ratio:16/9;
+    background:
+      repeating-linear-gradient(135deg, rgba(255,255,255,0.015) 0 2px, transparent 2px 14px),
+      linear-gradient(180deg, var(--pitch-deep), var(--pitch-black));
+    border:1px solid var(--pitch-line);
+    border-radius:6px;
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .player-frame::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:radial-gradient(ellipse 60% 60% at 50% 40%, rgba(36,97,255,0.08), transparent 70%);
+  }
+  /* Drop your stream embed inside #stream-slot — currently empty by design. */
+  #stream-slot{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+  }
+  #stream-slot iframe{
+    width:100%;
+    height:100%;
+    border:0;
+    display:block;
+  }
+
+  .player-placeholder{
+    position:relative;
+    z-index:1;
+    text-align:center;
+    padding:32px;
+  }
+  .play-ring{
+    width:78px; height:78px;
+    margin:0 auto 22px;
+    border-radius:50%;
+    border:1.5px solid var(--pitch-line);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+  .play-ring::before{
+    content:'';
+    position:absolute;
+    inset:-6px;
+    border-radius:50%;
+    border:1px solid rgba(36,97,255,0.35);
+    animation:ring-pulse 2.4s ease-out infinite;
+  }
+  @keyframes ring-pulse{
+    0%{transform:scale(0.92); opacity:0.8;}
+    100%{transform:scale(1.35); opacity:0;}
+  }
+  .play-ring svg{width:24px; height:24px; fill:var(--floodlight-dim);}
+
+  .player-placeholder .ph-title{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:19px;
+    text-transform:uppercase;
+    letter-spacing:0.02em;
+    color:var(--floodlight);
+  }
+  .player-placeholder .ph-sub{
+    margin-top:10px;
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--floodlight-dim);
+    letter-spacing:0.04em;
+    max-width:340px;
+    margin-inline:auto;
+    line-height:1.6;
+  }
+  .ph-kicker{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:var(--font-mono);
+    font-size:10px;
+    letter-spacing:0.14em;
+    color:var(--gold);
+    text-transform:uppercase;
+    margin-top:18px;
+    border:1px solid rgba(212,175,55,0.3);
+    padding:5px 12px;
+    border-radius:2px;
+  }
+
+  .player-corner-tag{
+    position:absolute;
+    top:16px; left:16px;
+    font-family:var(--font-mono);
+    font-size:10px;
+    letter-spacing:0.1em;
+    color:var(--floodlight-dim);
+    background:rgba(11,20,16,0.6);
+    padding:5px 10px;
+    border:1px solid var(--pitch-line);
+    border-radius:2px;
+    z-index:2;
+  }
+  .player-corner-tag.right{
+    left:auto; right:16px;
+    color:var(--red-card);
+  }
+
+  /* ---------- fixtures grid ---------- */
+  .fixtures-section{
+    padding:60px 48px 90px;
+    max-width:1180px;
+    margin:0 auto;
+  }
+  .fixtures-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+    gap:1px;
+    background:var(--pitch-line);
+    border:1px solid var(--pitch-line);
+    border-radius:4px;
+    overflow:hidden;
+  }
+  .fixture-card{
+    background:var(--pitch-black);
+    padding:22px 24px;
+    transition:background 0.25s;
+  }
+  .fixture-card:hover{background:var(--pitch-deep);}
+  .fixture-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:16px;
+  }
+  .fixture-group{
+    font-family:var(--font-mono);
+    font-size:10px;
+    letter-spacing:0.1em;
+    color:var(--floodlight-dim);
+    text-transform:uppercase;
+  }
+  .fixture-time{
+    font-family:var(--font-mono);
+    font-size:10px;
+    color:var(--azure-glow);
+    letter-spacing:0.06em;
+  }
+  .fixture-match{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:16px;
+    text-transform:uppercase;
+  }
+  .fixture-match .vs{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--floodlight-dim);
+    font-weight:400;
+    padding:0 10px;
+  }
+  .fixture-venue{
+    margin-top:14px;
+    font-family:var(--font-mono);
+    font-size:10px;
+    color:var(--floodlight-dim);
+    letter-spacing:0.04em;
+  }
+
+  /* ---------- countdown band ---------- */
+  .countdown-band{
+    border-top:1px solid var(--pitch-line);
+    border-bottom:1px solid var(--pitch-line);
+    padding:48px 48px;
+    background:linear-gradient(180deg, rgba(36,97,255,0.04), transparent);
+  }
+  .countdown-inner{
+    max-width:1180px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:28px;
+  }
+  .countdown-label{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.14em;
+    color:var(--floodlight-dim);
+    text-transform:uppercase;
+  }
+  .countdown-label strong{
+    display:block;
+    font-family:var(--font-display);
+    font-size:22px;
+    color:var(--floodlight);
+    margin-top:6px;
+    text-transform:uppercase;
+    letter-spacing:0.01em;
+  }
+  .countdown-clock{
+    display:flex;
+    gap:18px;
+  }
+  .clock-unit{
+    text-align:center;
+    min-width:64px;
+  }
+  .clock-unit .val{
+    font-family:var(--font-mono);
+    font-size:34px;
+    font-weight:600;
+    color:var(--gold);
+  }
+  .clock-unit .unit-lbl{
+    font-family:var(--font-mono);
+    font-size:10px;
+    color:var(--floodlight-dim);
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    margin-top:4px;
+  }
+
+  /* ---------- footer ---------- */
+  footer{
+    padding:36px 48px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:12px;
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--floodlight-dim);
+    letter-spacing:0.04em;
+  }
+  footer a{color:var(--floodlight-dim); text-decoration:none;}
+  footer a:hover{color:var(--gold);}
+
+  @media (max-width: 600px){
+    .hero, .watch-section, .fixtures-section, .countdown-band{padding-left:24px; padding-right:24px;}
+    nav{padding:18px 24px;}
+    .countdown-clock{gap:10px;}
+    .clock-unit{min-width:50px;}
+    .clock-unit .val{font-size:26px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration:0.01ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:0.01ms !important;
+    }
+  }
+
+  a:focus-visible, button:focus-visible{
+    outline:2px solid var(--azure-glow);
+    outline-offset:3px;
+  }
+</style>
+</head>
+<body>
+
+<div class="pitch-backdrop"></div>
+<div class="pitch-lines"></div>
+<div class="center-circle"></div>
+<div class="floodlight-sweep"></div>
+
+<div class="ticker-bar">
+  <div class="ticker-track" id="tickerTrack">
+    <!-- duplicated via JS for seamless loop -->
+  </div>
+</div>
+
+<nav>
+  <div class="brand">
+    <div class="brand-mark"></div>
+    <div>
+      MATCHDAY 26
+      <small>FIFA WORLD CUP · USA · MEXICO · CANADA</small>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="#watch">Watch</a>
+    <a href="#fixtures">Fixtures</a>
+    <a href="#countdown">Countdown</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-eyebrow"><span class="pulse-dot"></span> GROUP STAGE · MATCHDAY LIVE</div>
+  <h1 class="hero-title">Every Match.<br>One <span class="accent">Pitch</span> View.</h1>
+  <p class="hero-sub">A clean home base for following the 2026 tournament across three host nations — live scoreboard, kickoff countdowns, and the full group-stage fixture list in one place.</p>
+
+  <div class="scoreboard">
+    <div class="scoreboard-head">
+      <span class="label">Group H · Estadio BBVA, Monterrey</span>
+      <span class="live-badge"><span class="pulse-dot"></span> LIVE</span>
+    </div>
+    <div class="match-row">
+      <div class="team">
+        <div class="team-flag">🇪🇸</div>
+        <div>
+          <div class="team-name">Spain</div>
+          <div class="team-meta">FIFA RANK 01</div>
+        </div>
+      </div>
+      <div class="score-center">
+        <div class="score-display">2<span class="dash">–</span>1</div>
+        <div class="score-status">78' · 2nd Half</div>
+      </div>
+      <div class="team right">
+        <div class="team-flag">🇸🇦</div>
+        <div>
+          <div class="team-name">Saudi Arabia</div>
+          <div class="team-meta">FIFA RANK 56</div>
+        </div>
+      </div>
+    </div>
+    <div class="scoreboard-foot">
+      <div class="foot-stat"><div class="num">61%</div><div class="lbl">Possession ESP</div></div>
+      <div class="foot-stat"><div class="num">14</div><div class="lbl">Shots on Goal</div></div>
+      <div class="foot-stat"><div class="num">3</div><div class="lbl">Corners</div></div>
+      <div class="foot-stat"><div class="num">38,512</div><div class="lbl">Attendance</div></div>
+    </div>
+  </div>
+</header>
+
+<section class="watch-section" id="watch">
+  <div class="section-head">
+    <div>
+      <div class="section-tag">Broadcast</div>
+      <div class="section-title">Watch the Match</div>
+    </div>
+  </div>
+
+  <div class="player-frame">
+    <span class="player-corner-tag">CAM 01 · WIDE</span>
+    <span class="player-corner-tag right">● REC</span>
+
+    <!--
+      STREAM EMBED SLOT
+      Paste your <iframe> player embed inside the empty div below (#stream-slot).
+      Left intentionally empty — nothing is loaded here by default.
+    -->
+    <div id="stream-slot"></div>
+
+    <div class="player-placeholder" id="playerPlaceholder">
+      <div class="play-ring">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </div>
+      <div class="ph-title">Spain vs Saudi Arabia</div>
+      <div class="ph-sub">No stream connected yet. Add your player embed to the #stream-slot element in the page source to broadcast here.</div>
+      <div class="ph-kicker">Awaiting Feed</div>
+    </div>
+  </div>
+</section>
+
+<div class="countdown-band" id="countdown">
+  <div class="countdown-inner">
+    <div class="countdown-label">Next Kickoff<br><strong>Spain vs Saudi Arabia</strong></div>
+    <div class="countdown-clock" id="countdownClock">
+      <div class="clock-unit"><div class="val" id="cd-days">00</div><div class="unit-lbl">Days</div></div>
+      <div class="clock-unit"><div class="val" id="cd-hours">00</div><div class="unit-lbl">Hrs</div></div>
+      <div class="clock-unit"><div class="val" id="cd-mins">00</div><div class="unit-lbl">Min</div></div>
+      <div class="clock-unit"><div class="val" id="cd-secs">00</div><div class="unit-lbl">Sec</div></div>
+    </div>
+  </div>
+</div>
+
+<section class="fixtures-section" id="fixtures">
+  <div class="section-head">
+    <div>
+      <div class="section-tag">Group Stage</div>
+      <div class="section-title">Today's Fixtures</div>
+    </div>
+  </div>
+
+  <div class="fixtures-grid">
+    <div class="fixture-card">
+      <div class="fixture-top"><span class="fixture-group">GROUP H</span><span class="fixture-time">14:00 CT</span></div>
+      <div class="fixture-match">🇪🇸 ESP <span class="vs">VS</span> KSA 🇸🇦</div>
+      <div class="fixture-venue">Estadio BBVA · Monterrey</div>
+    </div>
+    <div class="fixture-card">
+      <div class="fixture-top"><span class="fixture-group">GROUP A</span><span class="fixture-time">16:00 CT</span></div>
+      <div class="fixture-match">🇲🇽 MEX <span class="vs">VS</span> POL 🇵🇱</div>
+      <div class="fixture-venue">Estadio Azteca · Mexico City</div>
+    </div>
+    <div class="fixture-card">
+      <div class="fixture-top"><span class="fixture-group">GROUP B</span><span class="fixture-time">18:00 CT</span></div>
+      <div class="fixture-match">🇺🇸 USA <span class="vs">VS</span> WAL 🏴</div>
+      <div class="fixture-venue">SoFi Stadium · Los Angeles</div>
+    </div>
+    <div class="fixture-card">
+      <div class="fixture-top"><span class="fixture-group">GROUP C</span><span class="fixture-time">20:00 CT</span></div>
+      <div class="fixture-match">🇦🇷 ARG <span class="vs">VS</span> 🇭🇷 CRO</div>
+      <div class="fixture-venue">AT&amp;T Stadium · Dallas</div>
+    </div>
+    <div class="fixture-card">
+      <div class="fixture-top"><span class="fixture-group">GROUP D</span><span class="fixture-time">13:00 CT</span></div>
+      <div class="fixture-match">🇫🇷 FRA <span class="vs">VS</span> 🇯🇵 JPN</div>
+      <div class="fixture-venue">BC Place · Vancouver</div>
+    </div>
+    <div class="fixture-card">
+      <div class="fixture-top"><span class="fixture-group">GROUP E</span><span class="fixture-time">15:30 CT</span></div>
+      <div class="fixture-match">🇧🇷 BRA <span class="vs">VS</span> 🇳🇬 NGA</div>
+      <div class="fixture-venue">Hard Rock Stadium · Miami</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>MATCHDAY 26 — Built for the 2026 tournament. Not affiliated with FIFA.</span>
+  <span>Stream slot status: <span style="color:var(--gold);">empty by design</span></span>
+</footer>
+
+<script>
+  // Seamless scrolling ticker — build content then duplicate for the loop
+  const tickerItems = [
+    '<span class="live-dot">● LIVE</span> ESP 2–1 KSA · 78\'',
+    'NEXT: USA vs WAL · 18:00 CT',
+    '<span class="gold-tag">GROUP H</span> Standings updated',
+    'MEX 0–0 POL · Kickoff in progress',
+    '<span class="live-dot">● LIVE</span> ARG vs CRO · Pre-match',
+    'Estadio Azteca capacity: 87,523',
+    '<span class="gold-tag">MATCHDAY 26</span> Group Stage · Day 4'
+  ];
+  const track = document.getElementById('tickerTrack');
+  const html = tickerItems.map(t => `<span>${t}</span>`).join('<span style="color:var(--pitch-line);">/</span>');
+  track.innerHTML = html + '<span style="color:var(--pitch-line); margin-left:48px;">/</span>' + html;
+
+  // Countdown to next kickoff (demo target: set 2 days / 6 hrs ahead of load time)
+  const target = new Date();
+  target.setDate(target.getDate() + 2);
+  target.setHours(target.getHours() + 6);
+
+  function updateCountdown(){
+    const now = new Date();
+    let diff = Math.max(0, target - now);
+
+    const days = Math.floor(diff / (1000*60*60*24));
+    diff -= days * (1000*60*60*24);
+    const hours = Math.floor(diff / (1000*60*60));
+    diff -= hours * (1000*60*60);
+    const mins = Math.floor(diff / (1000*60));
+    diff -= mins * (1000*60);
+    const secs = Math.floor(diff / 1000);
+
+    document.getElementById('cd-days').textContent = String(days).padStart(2,'0');
+    document.getElementById('cd-hours').textContent = String(hours).padStart(2,'0');
+    document.getElementById('cd-mins').textContent = String(mins).padStart(2,'0');
+    document.getElementById('cd-secs').textContent = String(secs).padStart(2,'0');
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // If a user pastes an iframe into #stream-slot, hide the placeholder automatically.
+  const slot = document.getElementById('stream-slot');
+  const placeholder = document.getElementById('playerPlaceholder');
+  const observer = new MutationObserver(() => {
+    if (slot.children.length > 0) {
+      placeholder.style.display = 'none';
+    } else {
+      placeholder.style.display = '';
+    }
+  });
+  observer.observe(slot, { childList: true });
+</script>
+
+</body>
+</html>
